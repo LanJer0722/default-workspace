@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>你好，GitHub！</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
+      background: linear-gradient(135deg, #1f2937 0%, #111827 55%, #0f172a 100%);
+      color: #f9fafb;
+      padding: 24px;
+    }
+    .card {
+      width: min(100%, 520px);
+      padding: 40px 36px;
+      text-align: center;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(8px);
+    }
+    .logo { font-size: 56px; line-height: 1; margin-bottom: 16px; }
+    h1 { margin: 0 0 12px; font-size: 28px; letter-spacing: 0.5px; }
+    p { margin: 0 0 24px; color: #cbd5e1; line-height: 1.7; }
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 999px;
+      padding: 12px 28px;
+      font-size: 15px;
+      color: #0f172a;
+      background: #e5e7eb;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    button:hover { background: #ffffff; transform: translateY(-2px); }
+    button:active { transform: translateY(0); }
+    #count { margin: 18px 0 0; font-size: 14px; color: #94a3b8; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="logo" aria-hidden="true">🚀</div>
+    <h1>你好，GitHub！</h1>
+    <p>这是我在 GitHub 上推送的第一个简单网页。</p>
+    <button id="btn" type="button">点我一下</button>
+    <p id="count">你还没有点过我。</p>
+  </main>
+  <script>
+    let clicks = 0;
+    const btn = document.getElementById("btn");
+    const count = document.getElementById("count");
+    btn.addEventListener("click", () => {
+      clicks += 1;
+      count.textContent = "你已经点了 " + clicks + " 次。";
+    });
+  </script>
+</body>
+</html>
