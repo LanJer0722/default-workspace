@@ -3,26 +3,28 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>你好，GitHub！</title>
+  <title>跳一跳 · 北京时间</title>
   <style>
     * { box-sizing: border-box; }
+    html { min-height: 100%; }
     body {
       margin: 0;
       min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
-      background: linear-gradient(135deg, #1f2937 0%, #111827 55%, #0f172a 100%);
-      color: #f9fafb;
-      padding: 84px 24px 24px;
+      font-family: "Segoe UI", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+      color: #f8fafc;
+      background:
+        radial-gradient(900px 500px at 15% -10%, rgba(56, 189, 248, 0.16), transparent 60%),
+        radial-gradient(800px 500px at 100% 10%, rgba(168, 85, 247, 0.14), transparent 60%),
+        linear-gradient(160deg, #0b1222 0%, #070b18 55%, #05070f 100%);
+      background-attachment: fixed;
+      padding-bottom: 28px;
     }
     .time-bar {
       position: fixed;
       top: 0;
       left: 0;
       right: 0;
-      z-index: 10;
+      z-index: 20;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -47,32 +49,143 @@
       font-variant-numeric: tabular-nums;
       letter-spacing: 0.5px;
     }
-    .card {
-      width: min(100%, 520px);
-      padding: 40px 36px;
-      text-align: center;
-      border-radius: 20px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
-      backdrop-filter: blur(8px);
+    .game-shell {
+      width: min(100%, 440px);
+      margin: 0 auto;
+      padding: 76px 16px 0;
     }
-    .logo { font-size: 56px; line-height: 1; margin-bottom: 16px; }
-    h1 { margin: 0 0 12px; font-size: 28px; letter-spacing: 0.5px; }
-    p { margin: 0 0 24px; color: #cbd5e1; line-height: 1.7; }
-    button {
+    .game-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 4px 2px 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+    .brand::before {
+      content: "";
+      width: 12px;
+      height: 12px;
+      border-radius: 4px;
+      background: linear-gradient(135deg, #67e8f9, #6366f1);
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.7);
+    }
+    .stats { display: flex; align-items: center; gap: 8px; }
+    .stat {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 12px;
+      color: #94a3b8;
+      white-space: nowrap;
+    }
+    .stat strong {
+      font-size: 16px;
+      color: #f8fafc;
+      font-variant-numeric: tabular-nums;
+    }
+    .stage {
+      position: relative;
+      border-radius: 24px;
+      overflow: hidden;
+      background: #070b1c;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+    .stage canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 4 / 5;
+      background: #070b1c;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      cursor: pointer;
+    }
+    .overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: radial-gradient(circle at 50% 40%, rgba(15, 23, 42, 0.5), rgba(2, 6, 23, 0.8));
+      backdrop-filter: blur(5px);
+      transition: opacity 0.2s ease, visibility 0.2s ease;
+    }
+    .overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .overlay-card { max-width: 320px; text-align: center; }
+    .eyebrow {
+      margin: 0 0 8px;
+      font-size: 12px;
+      letter-spacing: 0.22em;
+      color: #7dd3fc;
+    }
+    .overlay h1 {
+      margin: 0 0 12px;
+      font-size: 32px;
+      letter-spacing: 0.06em;
+    }
+    .overlay-text {
+      margin: 0 0 22px;
+      color: #cbd5e1;
+      font-size: 14px;
+      line-height: 1.8;
+    }
+    .overlay-text strong { color: #fde68a; font-size: 16px; }
+    .overlay button {
       cursor: pointer;
       border: none;
       border-radius: 999px;
-      padding: 12px 28px;
+      padding: 12px 34px;
+      font-family: inherit;
       font-size: 15px;
-      color: #0f172a;
-      background: #e5e7eb;
-      transition: transform 0.15s ease, background 0.15s ease;
+      font-weight: 700;
+      color: #082f49;
+      background: linear-gradient(135deg, #a5f3fc, #38bdf8);
+      box-shadow: 0 10px 30px rgba(56, 189, 248, 0.35);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
-    button:hover { background: #ffffff; transform: translateY(-2px); }
-    button:active { transform: translateY(0); }
-    #count { margin: 18px 0 0; font-size: 14px; color: #94a3b8; }
+    .overlay button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 34px rgba(56, 189, 248, 0.45);
+    }
+    .overlay button:active { transform: translateY(0); }
+    .overlay button:focus-visible { outline: 2px solid #f0f9ff; outline-offset: 3px; }
+    .hint {
+      margin: 12px 0 0;
+      text-align: center;
+      font-size: 13px;
+      color: #94a3b8;
+      letter-spacing: 0.02em;
+    }
+    .hint kbd {
+      padding: 1px 6px;
+      border-radius: 5px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.06);
+      font-family: inherit;
+      font-size: 12px;
+      color: #e2e8f0;
+    }
   </style>
 </head>
 <body>
@@ -81,24 +194,40 @@
     <span class="label">北京时间</span>
     <time id="beijing-time">--</time>
   </header>
-  <main class="card">
-    <div class="logo" aria-hidden="true">🚀</div>
-    <h1>你好，GitHub！</h1>
-    <p>这是我在 GitHub 上推送的第一个简单网页。</p>
-    <button id="btn" type="button">点我一下</button>
-    <p id="count">你还没有点过我。</p>
+
+  <main class="game-shell">
+    <div class="game-head">
+      <div class="brand">跳一跳</div>
+      <div class="stats">
+        <div class="stat"><span>得分</span><strong id="score">0</strong></div>
+        <div class="stat"><span>最佳</span><strong id="best">0</strong></div>
+      </div>
+    </div>
+
+    <div class="stage">
+      <canvas id="game" width="480" height="600" aria-label="跳一跳小游戏：按住蓄力，松开起跳">你的浏览器不支持 Canvas，无法运行小游戏。</canvas>
+      <div class="overlay" id="overlay">
+        <div class="overlay-card">
+          <p class="eyebrow" id="overlay-eyebrow">准备好了吗？</p>
+          <h1 id="overlay-title">跳一跳</h1>
+          <p class="overlay-text" id="overlay-text">按住屏幕或空格键蓄力，松开起跳。<br>落在下一个方块上得分，掉下去就结束。</p>
+          <button id="start-btn" type="button">开始游戏</button>
+        </div>
+      </div>
+    </div>
+
+    <p class="hint">按住屏幕 / 鼠标 / <kbd>空格</kbd> 蓄力，松开起跳</p>
   </main>
+
   <script>
-    const beijingTime = document.getElementById("beijing-time");
-    const dateFormatter = new Intl.DateTimeFormat("zh-CN", {
+    /* ---------- 顶部北京时间 ---------- */
+    const beijingTimeEl = document.getElementById("beijing-time");
+    const beijingFormatter = new Intl.DateTimeFormat("zh-CN", {
       timeZone: "Asia/Shanghai",
       year: "numeric",
-      month: "long",
-      day: "numeric",
-      weekday: "long"
-    });
-    const timeFormatter = new Intl.DateTimeFormat("zh-CN", {
-      timeZone: "Asia/Shanghai",
+      month: "2-digit",
+      day: "2-digit",
+      weekday: "short",
       hour: "2-digit",
       minute: "2-digit",
       second: "2-digit",
@@ -106,18 +235,554 @@
     });
     function updateBeijingTime() {
       const now = new Date();
-      beijingTime.textContent = dateFormatter.format(now) + " " + timeFormatter.format(now);
+      const parts = {};
+      for (const part of beijingFormatter.formatToParts(now)) parts[part.type] = part.value;
+      beijingTimeEl.textContent = parts.year + "年" + parts.month + "月" + parts.day + "日 " + parts.weekday + " " + parts.hour + ":" + parts.minute + ":" + parts.second;
+      beijingTimeEl.dateTime = now.toISOString();
     }
     updateBeijingTime();
     setInterval(updateBeijingTime, 1000);
 
-    let clicks = 0;
-    const btn = document.getElementById("btn");
-    const count = document.getElementById("count");
-    btn.addEventListener("click", () => {
-      clicks += 1;
-      count.textContent = "你已经点了 " + clicks + " 次。";
+    /* ---------- 跳一跳小游戏 ---------- */
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d");
+    const W = 480;
+    const H = 600;
+    const TOP_Y = 414;
+    const ANCHOR = 64;
+    const CHARGE_MS = 1000;
+    const GRAVITY = 1600;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+
+    const scoreEl = document.getElementById("score");
+    const bestEl = document.getElementById("best");
+    const overlay = document.getElementById("overlay");
+    const overlayEyebrow = document.getElementById("overlay-eyebrow");
+    const overlayTitle = document.getElementById("overlay-title");
+    const overlayText = document.getElementById("overlay-text");
+    const startBtn = document.getElementById("start-btn");
+
+    const palette = [
+      { light: "#7dd3fc", base: "#0ea5e9", dark: "#0369a1" },
+      { light: "#a5b4fc", base: "#6366f1", dark: "#4338ca" },
+      { light: "#d8b4fe", base: "#a855f7", dark: "#7e22ce" },
+      { light: "#f9a8d4", base: "#ec4899", dark: "#be185d" },
+      { light: "#fde68a", base: "#f59e0b", dark: "#b45309" },
+      { light: "#86efac", base: "#10b981", dark: "#047857" }
+    ];
+
+    const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+
+    let platforms = [];
+    let playerIndex = 0;
+    let player = { x: 0, bottom: TOP_Y, rotation: 0, scaleX: 1, scaleY: 1 };
+    let cameraX = 0;
+    let targetCameraX = 0;
+    let mode = "ready";
+    let chargeStart = 0;
+    let power = 0;
+    let jump = null;
+    let score = 0;
+    let particles = [];
+    let best = loadBest();
+    let lastTime = performance.now();
+
+    /* 背景装饰：星星与城市剪影 */
+    const stars = Array.from({ length: 80 }, () => ({
+      x: Math.random() * W,
+      y: Math.random() * 300,
+      r: 0.5 + Math.random() * 1.4,
+      phase: Math.random() * Math.PI * 2,
+      speed: 0.5 + Math.random() * 1.4,
+      base: 0.25 + Math.random() * 0.5
+    }));
+    const skyline = [];
+    let skylineSpan = 0;
+    (function buildSkyline() {
+      let x = 0;
+      while (x < 1100) {
+        const w = randInt(26, 60);
+        const h = randInt(45, 160);
+        const windows = [];
+        const cols = Math.max(1, Math.floor((w - 12) / 12));
+        const rows = Math.max(1, Math.floor((h - 16) / 16));
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            if (Math.random() < 0.3) windows.push({ x: 7 + c * 12, y: 10 + r * 16 });
+          }
+        }
+        skyline.push({ x, w, h, windows });
+        x += w + randInt(4, 14);
+      }
+      skylineSpan = x;
+    })();
+
+    function loadBest() {
+      try { return parseInt(localStorage.getItem("jump-jump-best") || "0", 10) || 0; } catch (err) { return 0; }
+    }
+    function saveBest() {
+      try { localStorage.setItem("jump-jump-best", String(best)); } catch (err) { /* 忽略存储错误 */ }
+    }
+    function updateHud() {
+      scoreEl.textContent = score;
+      bestEl.textContent = best;
+    }
+    function makePlatform(x, width, index) {
+      return { x, width, colors: palette[index % palette.length] };
+    }
+    function resetWorld() {
+      platforms = [];
+      particles = [];
+      score = 0;
+      power = 0;
+      jump = null;
+      playerIndex = 0;
+      platforms.push(makePlatform(ANCHOR, 100, 0));
+      spawnNext();
+      cameraX = 0;
+      targetCameraX = 0;
+      const cur = platforms[0];
+      player.x = cur.x + cur.width / 2;
+      player.bottom = TOP_Y;
+      player.rotation = 0;
+      player.scaleX = 1;
+      player.scaleY = 1;
+      updateHud();
+    }
+    function spawnNext() {
+      const last = platforms[platforms.length - 1];
+      const difficulty = Math.min(1, score / 24);
+      const minW = Math.round(88 - 18 * difficulty);
+      const maxW = Math.round(114 - 20 * difficulty);
+      const width = randInt(minW, maxW);
+      const room = W - 24 - ANCHOR - last.width - width;
+      const gapMin = Math.round(52 + 12 * difficulty);
+      const gapCap = Math.round(126 + 82 * difficulty);
+      const gapMax = Math.max(gapMin + 6, Math.min(room, gapCap));
+      const gap = randInt(gapMin, gapMax);
+      platforms.push(makePlatform(last.x + last.width + gap, width, platforms.length));
+    }
+
+    function showReady() {
+      resetWorld();
+      mode = "ready";
+      overlayEyebrow.textContent = "准备好了吗？";
+      overlayTitle.textContent = "跳一跳";
+      overlayText.innerHTML = "按住屏幕或空格键蓄力，松开起跳。<br>落在下一个方块上得分，掉下去就结束。";
+      startBtn.textContent = "开始游戏";
+      overlay.classList.remove("hidden");
+    }
+    function startGame() {
+      resetWorld();
+      mode = "idle";
+      overlay.classList.add("hidden");
+      startBtn.blur();
+    }
+    function gameOver() {
+      mode = "over";
+      updateHud();
+      overlayEyebrow.textContent = "游戏结束";
+      overlayTitle.textContent = "本局得分 " + score;
+      overlayText.innerHTML = "最佳成绩 <strong>" + best + "</strong> 分。调整力度，再来一次吧！";
+      startBtn.textContent = "再玩一次";
+      overlay.classList.remove("hidden");
+    }
+    function beginCharge() {
+      if (mode !== "idle") return;
+      mode = "charging";
+      chargeStart = performance.now();
+      power = 0;
+    }
+    function releaseJump() {
+      if (mode !== "charging") return;
+      const p = Math.max(0.04, Math.min(1, (performance.now() - chargeStart) / CHARGE_MS));
+      const distance = 34 + 336 * p;
+      const flightTime = 0.5 + 0.34 * p;
+      jump = {
+        startX: player.x,
+        endX: player.x + distance,
+        vx: distance / flightTime,
+        T: flightTime,
+        vy0: -(GRAVITY * flightTime) / 2,
+        elapsed: 0
+      };
+      player.rotation = 0;
+      power = 0;
+      mode = "jumping";
+    }
+    function resolveLanding() {
+      const landingX = jump.endX;
+      let landing = -1;
+      for (let i = 0; i < platforms.length; i++) {
+        const p = platforms[i];
+        if (landingX >= p.x && landingX <= p.x + p.width) { landing = i; break; }
+      }
+      player.bottom = TOP_Y;
+
+      if (landing === playerIndex) {
+        /* 落回原方块：不得分，可以继续 */
+        player.x = landingX;
+        player.rotation = 0;
+        jump = null;
+        power = 0;
+        mode = "idle";
+        return;
+      }
+      if (landing === playerIndex + 1) {
+        playerIndex = landing;
+        player.x = landingX;
+        player.rotation = 0;
+        score += 1;
+        if (score > best) { best = score; saveBest(); }
+        updateHud();
+        targetCameraX = platforms[playerIndex].x - ANCHOR;
+        spawnParticles(player.x, TOP_Y, platforms[playerIndex].colors.light);
+        spawnNext();
+        jump = null;
+        power = 0;
+        mode = "idle";
+        return;
+      }
+
+      /* 没踩中：继续下坠，然后游戏结束 */
+      player.x = landingX;
+      player.rotation = 0;
+      power = 0;
+      mode = "falling";
+    }
+    function spawnParticles(x, y, color) {
+      for (let i = 0; i < 16; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 30 + Math.random() * 130;
+        particles.push({
+          x,
+          y: y - 2,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 70,
+          life: 0.45 + Math.random() * 0.3,
+          maxLife: 0.75,
+          size: 1.2 + Math.random() * 2.4,
+          color
+        });
+      }
+    }
+
+    function update(dt, now) {
+      cameraX += (targetCameraX - cameraX) * Math.min(1, dt * 10);
+      if (Math.abs(targetCameraX - cameraX) < 0.1) cameraX = targetCameraX;
+
+      if (mode === "charging") {
+        power = Math.min(1, (now - chargeStart) / CHARGE_MS);
+        player.scaleX = 1 + power * 0.26;
+        player.scaleY = 1 - power * 0.3;
+      } else if (mode === "idle") {
+        player.scaleX = 1;
+        player.scaleY = 1 + Math.sin(now * 0.004) * 0.02;
+      } else if (mode === "jumping" && jump) {
+        jump.elapsed += dt;
+        const t = Math.min(jump.elapsed, jump.T);
+        player.x = jump.startX + jump.vx * t;
+        player.bottom = TOP_Y + jump.vy0 * t + 0.5 * GRAVITY * t * t;
+        player.rotation = (t / jump.T) * Math.PI * 2;
+        player.scaleX = 1;
+        player.scaleY = 1;
+        if (jump.elapsed >= jump.T) resolveLanding();
+      } else if (mode === "falling" && jump) {
+        jump.elapsed += dt;
+        const tau = jump.elapsed - jump.T;
+        player.x = jump.endX;
+        player.bottom = TOP_Y + (GRAVITY * jump.T / 2) * tau + 0.5 * GRAVITY * tau * tau;
+        player.rotation += dt * 5;
+        if (player.bottom > H + 90) gameOver();
+      } else if (mode === "ready" || mode === "over") {
+        player.scaleX = 1;
+        player.scaleY = 1;
+      }
+
+      for (const p of particles) {
+        p.life -= dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += 480 * dt;
+      }
+      if (particles.length) particles = particles.filter((p) => p.life > 0);
+    }
+
+    function circlePath(x, y, r) {
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+    }
+    function roundedPath(x, y, w, h, r) {
+      const rr = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + rr, y);
+      ctx.arcTo(x + w, y, x + w, y + h, rr);
+      ctx.arcTo(x + w, y + h, x, y + h, rr);
+      ctx.arcTo(x, y + h, x, y, rr);
+      ctx.arcTo(x, y, x + w, y, rr);
+      ctx.closePath();
+    }
+
+    function drawBackground(now) {
+      const sky = ctx.createLinearGradient(0, 0, 0, H);
+      sky.addColorStop(0, "#070b1d");
+      sky.addColorStop(0.55, "#111a3d");
+      sky.addColorStop(1, "#070c1c");
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, W, H);
+
+      let glow = ctx.createRadialGradient(W * 0.2, H * 0.32, 0, W * 0.2, H * 0.32, 260);
+      glow.addColorStop(0, "rgba(56, 189, 248, 0.14)");
+      glow.addColorStop(1, "rgba(56, 189, 248, 0)");
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, W, H);
+
+      glow = ctx.createRadialGradient(W * 0.9, H * 0.22, 0, W * 0.9, H * 0.22, 240);
+      glow.addColorStop(0, "rgba(168, 85, 247, 0.16)");
+      glow.addColorStop(1, "rgba(168, 85, 247, 0)");
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, W, H);
+
+      const t = now * 0.001;
+      for (const s of stars) {
+        const alpha = s.base * (0.65 + 0.35 * Math.sin(t * s.speed + s.phase));
+        ctx.fillStyle = "rgba(226, 232, 240, " + alpha.toFixed(3) + ")";
+        circlePath(s.x, s.y, s.r);
+        ctx.fill();
+      }
+
+      const mx = W - 86, my = 106, mr = 36;
+      const halo = ctx.createRadialGradient(mx, my, mr * 0.4, mx, my, mr * 3);
+      halo.addColorStop(0, "rgba(254, 243, 199, 0.22)");
+      halo.addColorStop(1, "rgba(254, 243, 199, 0)");
+      ctx.fillStyle = halo;
+      circlePath(mx, my, mr * 3);
+      ctx.fill();
+
+      const moon = ctx.createRadialGradient(mx - 12, my - 14, 3, mx, my, mr);
+      moon.addColorStop(0, "#fffbeb");
+      moon.addColorStop(1, "#fcd34d");
+      ctx.fillStyle = moon;
+      circlePath(mx, my, mr);
+      ctx.fill();
+
+      ctx.fillStyle = "rgba(180, 120, 20, 0.16)";
+      circlePath(mx - 11, my - 5, 7); ctx.fill();
+      circlePath(mx + 12, my + 9, 5); ctx.fill();
+      circlePath(mx + 3, my + 21, 3); ctx.fill();
+    }
+
+    function drawSkyline() {
+      const baseY = TOP_Y + 90;
+      const shift = -((cameraX * 0.25) % skylineSpan);
+      for (let pass = 0; pass < 2; pass++) {
+        for (const b of skyline) {
+          const bx = b.x + shift + pass * skylineSpan;
+          if (bx > W || bx + b.w < 0) continue;
+          const by = baseY - b.h;
+          ctx.fillStyle = "#0a1430";
+          ctx.fillRect(bx, by, b.w, H - by);
+          ctx.fillStyle = "rgba(148, 163, 184, 0.09)";
+          ctx.fillRect(bx, by, b.w, 1.5);
+          ctx.fillStyle = "rgba(253, 224, 71, 0.28)";
+          for (const win of b.windows) ctx.fillRect(bx + win.x, by + win.y, 4, 6);
+        }
+      }
+      const fade = ctx.createLinearGradient(0, TOP_Y - 30, 0, H);
+      fade.addColorStop(0, "rgba(5, 9, 22, 0)");
+      fade.addColorStop(1, "rgba(5, 9, 22, 0.72)");
+      ctx.fillStyle = fade;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    function drawPlatform(p) {
+      const x = p.x - cameraX;
+      const y = TOP_Y;
+      const h = 68;
+      if (x > W + 80 || x + p.width < -80) return;
+
+      ctx.save();
+      ctx.shadowColor = "rgba(0, 0, 0, 0.55)";
+      ctx.shadowBlur = 24;
+      ctx.shadowOffsetY = 16;
+      const body = ctx.createLinearGradient(0, y, 0, y + h);
+      body.addColorStop(0, p.colors.base);
+      body.addColorStop(1, p.colors.dark);
+      ctx.fillStyle = body;
+      roundedPath(x, y, p.width, h, 12);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.save();
+      roundedPath(x, y, p.width, h, 12);
+      ctx.clip();
+      const shine = ctx.createLinearGradient(0, y, 0, y + 22);
+      shine.addColorStop(0, p.colors.light);
+      shine.addColorStop(1, "rgba(255, 255, 255, 0)");
+      ctx.globalAlpha = 0.82;
+      ctx.fillStyle = shine;
+      ctx.fillRect(x, y, p.width, 22);
+      ctx.restore();
+
+      ctx.save();
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
+      ctx.lineWidth = 1.2;
+      roundedPath(x + 0.6, y + 0.6, p.width - 1.2, h - 1.2, 11.5);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawParticles() {
+      for (const p of particles) {
+        ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+        ctx.fillStyle = p.color;
+        circlePath(p.x - cameraX, p.y, p.size);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function drawPlayer() {
+      const px = player.x - cameraX;
+      const bw = 28, bh = 30;
+      ctx.save();
+      ctx.translate(px, player.bottom);
+      ctx.rotate(player.rotation);
+      ctx.scale(player.scaleX, player.scaleY);
+
+      ctx.shadowColor = "rgba(56, 189, 248, 0.55)";
+      ctx.shadowBlur = 16;
+      const body = ctx.createLinearGradient(0, -bh, 0, 0);
+      body.addColorStop(0, "#bae6fd");
+      body.addColorStop(0.45, "#38bdf8");
+      body.addColorStop(1, "#0369a1");
+      ctx.fillStyle = body;
+      roundedPath(-bw / 2, -bh, bw, bh, 11);
+      ctx.fill();
+      ctx.shadowColor = "transparent";
+      ctx.shadowBlur = 0;
+
+      ctx.fillStyle = "rgba(255, 255, 255, 0.28)";
+      roundedPath(-bw / 2 + 4, -bh + 4, 8, 8, 4);
+      ctx.fill();
+
+      ctx.fillStyle = "#082f49";
+      circlePath(-6, -17.5, 2.6); ctx.fill();
+      circlePath(6, -17.5, 2.6); ctx.fill();
+      ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
+      circlePath(-6.8, -18.4, 0.9); ctx.fill();
+      circlePath(5.2, -18.4, 0.9); ctx.fill();
+
+      ctx.fillStyle = "rgba(251, 113, 133, 0.45)";
+      circlePath(-9.5, -13, 2.2); ctx.fill();
+      circlePath(9.5, -13, 2.2); ctx.fill();
+
+      ctx.strokeStyle = "#082f49";
+      ctx.lineWidth = 1.5;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.arc(0, -12.5, 3.4, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawPowerBar() {
+      if (mode !== "idle" && mode !== "charging") return;
+      const bx = 120, by = 548, bw = 240, bh = 10;
+      ctx.save();
+      ctx.fillStyle = "rgba(255, 255, 255, 0.1)";
+      roundedPath(bx, by, bw, bh, bh / 2);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.18)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      if (power > 0.01) {
+        const grad = ctx.createLinearGradient(bx, 0, bx + bw, 0);
+        grad.addColorStop(0, "#22d3ee");
+        grad.addColorStop(0.55, "#facc15");
+        grad.addColorStop(1, "#fb7185");
+        ctx.fillStyle = grad;
+        ctx.shadowColor = "rgba(56, 189, 248, 0.6)";
+        ctx.shadowBlur = 12;
+        roundedPath(bx, by, Math.max(2, bw * power), bh, bh / 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = '13px "Segoe UI", "Microsoft YaHei", sans-serif';
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      const label = mode === "charging"
+        ? "蓄力 " + Math.round(power * 100) + "%"
+        : "按住蓄力 · 松开起跳";
+      ctx.fillText(label, W / 2, by - 14);
+      ctx.restore();
+    }
+
+    function draw(now) {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      drawBackground(now);
+      drawSkyline();
+      for (const p of platforms) drawPlatform(p);
+      drawParticles();
+      drawPlayer();
+      drawPowerBar();
+    }
+
+    /* ---------- 输入 ---------- */
+    canvas.addEventListener("pointerdown", (event) => {
+      if (event.pointerType === "mouse" && event.button !== 0) return;
+      if (mode !== "idle") return;
+      event.preventDefault();
+      try { canvas.setPointerCapture(event.pointerId); } catch (err) { /* 忽略 */ }
+      beginCharge();
     });
+    canvas.addEventListener("pointerup", (event) => {
+      if (mode !== "charging") return;
+      event.preventDefault();
+      releaseJump();
+    });
+    canvas.addEventListener("pointercancel", () => {
+      if (mode === "charging") releaseJump();
+    });
+    window.addEventListener("pointerup", () => {
+      if (mode === "charging") releaseJump();
+    });
+    canvas.addEventListener("contextmenu", (event) => event.preventDefault());
+
+    window.addEventListener("keydown", (event) => {
+      if (event.code !== "Space" && event.code !== "ArrowUp") return;
+      event.preventDefault();
+      if (event.repeat) return;
+      if (mode === "ready" || mode === "over") { startGame(); return; }
+      if (mode === "idle") beginCharge();
+    });
+    window.addEventListener("keyup", (event) => {
+      if (event.code !== "Space" && event.code !== "ArrowUp") return;
+      if (mode === "charging") {
+        event.preventDefault();
+        releaseJump();
+      }
+    });
+
+    startBtn.addEventListener("click", () => startGame());
+
+    function frame(now) {
+      const dt = Math.min(0.034, Math.max(0, (now - lastTime) / 1000));
+      lastTime = now;
+      update(dt, now);
+      draw(now);
+      requestAnimationFrame(frame);
+    }
+
+    showReady();
+    lastTime = performance.now();
+    requestAnimationFrame(frame);
   </script>
 </body>
 </html>
