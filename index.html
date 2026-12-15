@@ -15,7 +15,37 @@
       font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif;
       background: linear-gradient(135deg, #1f2937 0%, #111827 55%, #0f172a 100%);
       color: #f9fafb;
-      padding: 24px;
+      padding: 84px 24px 24px;
+    }
+    .time-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 16px;
+      background: rgba(15, 23, 42, 0.82);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(8px);
+      font-size: 14px;
+    }
+    .time-bar .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 8px #34d399;
+    }
+    .time-bar .label { color: #94a3b8; }
+    .time-bar time {
+      color: #f8fafc;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.5px;
     }
     .card {
       width: min(100%, 520px);
@@ -46,6 +76,11 @@
   </style>
 </head>
 <body>
+  <header class="time-bar" aria-label="北京时间">
+    <span class="dot" aria-hidden="true"></span>
+    <span class="label">北京时间</span>
+    <time id="beijing-time">--</time>
+  </header>
   <main class="card">
     <div class="logo" aria-hidden="true">🚀</div>
     <h1>你好，GitHub！</h1>
@@ -54,6 +89,28 @@
     <p id="count">你还没有点过我。</p>
   </main>
   <script>
+    const beijingTime = document.getElementById("beijing-time");
+    const dateFormatter = new Intl.DateTimeFormat("zh-CN", {
+      timeZone: "Asia/Shanghai",
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+      weekday: "long"
+    });
+    const timeFormatter = new Intl.DateTimeFormat("zh-CN", {
+      timeZone: "Asia/Shanghai",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hourCycle: "h23"
+    });
+    function updateBeijingTime() {
+      const now = new Date();
+      beijingTime.textContent = dateFormatter.format(now) + " " + timeFormatter.format(now);
+    }
+    updateBeijingTime();
+    setInterval(updateBeijingTime, 1000);
+
     let clicks = 0;
     const btn = document.getElementById("btn");
     const count = document.getElementById("count");
