@@ -186,6 +186,148 @@
       font-size: 12px;
       color: #e2e8f0;
     }
+
+    /* ---------- 全屏游戏布局（桌面优先，手机横屏） ---------- */
+    html { height: 100%; overflow: hidden; }
+    body {
+      height: 100vh;
+      height: 100dvh;
+      min-height: 0;
+      overflow: hidden;
+      padding-bottom: 0;
+    }
+    .game-shell {
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      margin: 0;
+      padding: 0;
+      position: relative;
+    }
+    .game-head {
+      position: fixed;
+      top: 68px;
+      left: 0;
+      right: 0;
+      z-index: 10;
+      padding: 0 clamp(20px, 3vw, 48px);
+      pointer-events: none;
+    }
+    .brand { font-size: clamp(20px, 1.9vw, 34px); }
+    .brand::before { width: clamp(12px, 1vw, 16px); height: clamp(12px, 1vw, 16px); }
+    .stats { gap: clamp(8px, 0.8vw, 14px); }
+    .stat {
+      gap: clamp(5px, 0.5vw, 8px);
+      padding: clamp(5px, 0.45vw, 8px) clamp(12px, 1vw, 18px);
+      font-size: clamp(12px, 0.95vw, 15px);
+    }
+    .stat strong { font-size: clamp(16px, 1.4vw, 24px); }
+    .stage {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      z-index: 0;
+    }
+    .stage canvas {
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      aspect-ratio: auto;
+    }
+    .overlay { padding: clamp(20px, 3vw, 48px); }
+    .overlay-card { max-width: min(86vw, 560px); }
+    .eyebrow {
+      margin-bottom: clamp(8px, 1vw, 16px);
+      font-size: clamp(12px, 1vw, 16px);
+    }
+    .overlay h1 {
+      margin-bottom: clamp(12px, 1.4vw, 24px);
+      font-size: clamp(32px, 4.4vw, 78px);
+    }
+    .overlay-text {
+      margin-bottom: clamp(22px, 2vw, 36px);
+      font-size: clamp(14px, 1.1vw, 20px);
+    }
+    .overlay-text strong { font-size: 1.12em; }
+    .overlay button {
+      padding: clamp(12px, 0.9vw, 16px) clamp(34px, 3vw, 54px);
+      font-size: clamp(15px, 1.1vw, 20px);
+    }
+    .hint {
+      position: fixed;
+      left: 50%;
+      bottom: clamp(12px, 2vh, 24px);
+      z-index: 5;
+      margin: 0;
+      transform: translateX(-50%);
+      white-space: nowrap;
+      pointer-events: none;
+      font-size: clamp(12px, 0.95vw, 16px);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+    }
+
+    /* 手机竖屏：只提示横屏，不单独做竖屏布局 */
+    .rotate-hint { display: none; }
+    @media (orientation: portrait) and (max-width: 900px) {
+      .rotate-hint {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        padding: 32px;
+        text-align: center;
+        background:
+          radial-gradient(600px 400px at 50% 35%, rgba(56, 189, 248, 0.16), transparent 70%),
+          linear-gradient(160deg, #0b1222 0%, #070b18 55%, #05070f 100%);
+      }
+      .rotate-icon {
+        width: 50px;
+        height: 84px;
+        border: 3px solid #7dd3fc;
+        border-radius: 12px;
+        position: relative;
+        box-shadow: 0 0 28px rgba(56, 189, 248, 0.25);
+        animation: rotate-phone 2s ease-in-out infinite;
+      }
+      .rotate-icon::after {
+        content: "";
+        position: absolute;
+        bottom: 6px;
+        left: 50%;
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: #7dd3fc;
+        transform: translateX(-50%);
+      }
+      .rotate-hint p {
+        margin: 0;
+        font-size: 22px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+      }
+      .rotate-hint span { color: #94a3b8; font-size: 13px; }
+      @keyframes rotate-phone {
+        0%, 20% { transform: rotate(0deg); }
+        55%, 80% { transform: rotate(90deg); }
+        100% { transform: rotate(0deg); }
+      }
+    }
+
+    /* 手机横屏等矮屏：隐藏底部重复提示，把空间留给画面和蓄力条 */
+    @media (max-height: 520px) {
+      .game-head { top: 56px; }
+      .hint { display: none; }
+    }
   </style>
 </head>
 <body>
@@ -210,7 +352,7 @@
         <div class="overlay-card">
           <p class="eyebrow" id="overlay-eyebrow">准备好了吗？</p>
           <h1 id="overlay-title">跳一跳</h1>
-          <p class="overlay-text" id="overlay-text">按住屏幕或空格键蓄力，松开起跳。<br>落在下一个方块上得分，掉下去就结束。</p>
+          <p class="overlay-text" id="overlay-text">按住屏幕或空格键蓄力，松开起跳。<br>落在前方的方块上得分，掉下去就结束。</p>
           <button id="start-btn" type="button">开始游戏</button>
         </div>
       </div>
@@ -218,6 +360,12 @@
 
     <p class="hint">按住屏幕 / 鼠标 / <kbd>空格</kbd> 蓄力，松开起跳</p>
   </main>
+
+  <div class="rotate-hint" role="status">
+    <div class="rotate-icon" aria-hidden="true"></div>
+    <p>请横屏游玩</p>
+    <span>把手机横过来，画面会自动铺满屏幕</span>
+  </div>
 
   <script>
     /* ---------- 顶部北京时间 ---------- */
@@ -246,15 +394,31 @@
     /* ---------- 跳一跳小游戏 ---------- */
     const canvas = document.getElementById("game");
     const ctx = canvas.getContext("2d");
-    const W = 480;
     const H = 600;
+    let W = 480;
+    let viewScale = 1;
+    let dpr = 1;
+    let moonY = 106;
     const TOP_Y = 414;
     const ANCHOR = 64;
     const CHARGE_MS = 1000;
     const GRAVITY = 1600;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = W * dpr;
-    canvas.height = H * dpr;
+    const LOOKAHEAD = 240;
+
+    function resizeCanvas() {
+      const vw = Math.max(1, window.innerWidth);
+      const vh = Math.max(1, window.innerHeight);
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = H * (vw / vh);
+      canvas.width = Math.round(vw * dpr);
+      canvas.height = Math.round(vh * dpr);
+      canvas.style.width = vw + "px";
+      canvas.style.height = vh + "px";
+      viewScale = canvas.height / H;
+      const head = document.querySelector(".game-head");
+      const headBottom = head ? head.getBoundingClientRect().bottom : 0;
+      moonY = Math.max(106, (headBottom + 14) * H / vh + 36);
+    }
 
     const scoreEl = document.getElementById("score");
     const bestEl = document.getElementById("best");
@@ -290,8 +454,8 @@
     let lastTime = performance.now();
 
     /* 背景装饰：星星与城市剪影 */
-    const stars = Array.from({ length: 80 }, () => ({
-      x: Math.random() * W,
+    const stars = Array.from({ length: 140 }, () => ({
+      x: Math.random(),
       y: Math.random() * 300,
       r: 0.5 + Math.random() * 1.4,
       phase: Math.random() * Math.PI * 2,
@@ -340,9 +504,9 @@
       jump = null;
       playerIndex = 0;
       platforms.push(makePlatform(ANCHOR, 100, 0));
-      spawnNext();
       cameraX = 0;
       targetCameraX = 0;
+      fillPlatforms();
       const cur = platforms[0];
       player.x = cur.x + cur.width / 2;
       player.bottom = TOP_Y;
@@ -364,13 +528,22 @@
       const gap = randInt(gapMin, gapMax);
       platforms.push(makePlatform(last.x + last.width + gap, width, platforms.length));
     }
+    function fillPlatforms() {
+      let guard = 0;
+      while (guard < 40) {
+        const last = platforms[platforms.length - 1];
+        if (last.x + last.width >= targetCameraX + W + LOOKAHEAD) break;
+        spawnNext();
+        guard += 1;
+      }
+    }
 
     function showReady() {
       resetWorld();
       mode = "ready";
       overlayEyebrow.textContent = "准备好了吗？";
       overlayTitle.textContent = "跳一跳";
-      overlayText.innerHTML = "按住屏幕或空格键蓄力，松开起跳。<br>落在下一个方块上得分，掉下去就结束。";
+      overlayText.innerHTML = "按住屏幕或空格键蓄力，松开起跳。<br>落在前方的方块上得分，掉下去就结束。";
       startBtn.textContent = "开始游戏";
       overlay.classList.remove("hidden");
     }
@@ -430,16 +603,17 @@
         mode = "idle";
         return;
       }
-      if (landing === playerIndex + 1) {
+      if (landing > playerIndex) {
+        const advanced = landing - playerIndex;
         playerIndex = landing;
         player.x = landingX;
         player.rotation = 0;
-        score += 1;
+        score += advanced;
         if (score > best) { best = score; saveBest(); }
         updateHud();
         targetCameraX = platforms[playerIndex].x - ANCHOR;
         spawnParticles(player.x, TOP_Y, platforms[playerIndex].colors.light);
-        spawnNext();
+        fillPlatforms();
         jump = null;
         power = 0;
         mode = "idle";
@@ -549,11 +723,11 @@
       for (const s of stars) {
         const alpha = s.base * (0.65 + 0.35 * Math.sin(t * s.speed + s.phase));
         ctx.fillStyle = "rgba(226, 232, 240, " + alpha.toFixed(3) + ")";
-        circlePath(s.x, s.y, s.r);
+        circlePath(s.x * W, s.y, s.r);
         ctx.fill();
       }
 
-      const mx = W - 86, my = 106, mr = 36;
+      const mx = W - 86, my = moonY, mr = 36;
       const halo = ctx.createRadialGradient(mx, my, mr * 0.4, mx, my, mr * 3);
       halo.addColorStop(0, "rgba(254, 243, 199, 0.22)");
       halo.addColorStop(1, "rgba(254, 243, 199, 0)");
@@ -577,7 +751,8 @@
     function drawSkyline() {
       const baseY = TOP_Y + 90;
       const shift = -((cameraX * 0.25) % skylineSpan);
-      for (let pass = 0; pass < 2; pass++) {
+      const passes = Math.ceil((W - shift) / skylineSpan) + 1;
+      for (let pass = 0; pass < passes; pass++) {
         for (const b of skyline) {
           const bx = b.x + shift + pass * skylineSpan;
           if (bx > W || bx + b.w < 0) continue;
@@ -690,7 +865,10 @@
 
     function drawPowerBar() {
       if (mode !== "idle" && mode !== "charging") return;
-      const bx = 120, by = 548, bw = 240, bh = 10;
+      const bw = Math.min(360, Math.max(220, W * 0.24));
+      const bh = 10;
+      const bx = (W - bw) / 2;
+      const by = H - 52;
       ctx.save();
       ctx.fillStyle = "rgba(255, 255, 255, 0.1)";
       roundedPath(bx, by, bw, bh, bh / 2);
@@ -724,7 +902,7 @@
     }
 
     function draw(now) {
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.setTransform(viewScale, 0, 0, viewScale, 0, 0);
       ctx.clearRect(0, 0, W, H);
       drawBackground(now);
       drawSkyline();
@@ -780,7 +958,25 @@
       requestAnimationFrame(frame);
     }
 
+    function handleResize() {
+      resizeCanvas();
+      fillPlatforms();
+    }
+    let dprQuery = null;
+    function handleDprChange() {
+      handleResize();
+      watchDpr();
+    }
+    function watchDpr() {
+      if (dprQuery) dprQuery.removeEventListener("change", handleDprChange);
+      dprQuery = window.matchMedia("(resolution: " + window.devicePixelRatio + "dppx)");
+      dprQuery.addEventListener("change", handleDprChange);
+    }
+    window.addEventListener("resize", handleResize);
+    window.addEventListener("orientationchange", () => setTimeout(handleResize, 100));
+    resizeCanvas();
     showReady();
+    watchDpr();
     lastTime = performance.now();
     requestAnimationFrame(frame);
   </script>
